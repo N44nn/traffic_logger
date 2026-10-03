@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pay Challan{% endblock %}
+{% block hero %}
+<section class="hero"><div class="container wrap"><div>
+  <h1 class="page-title">Pay <em>challan {{ '%04d'|format(v.id) }}</em></h1>
+  <p class="page-sub">Review the details, choose a payment method and confirm.</p>
+</div></div></section>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel panel-pad h-100">
+      <h2 class="section-title">Challan details</h2>
+      <div class="kv">
+        <span>Vehicle</span><b><span class="plate">{{ v.vehicle_number }}</span></b>
+        <span>Violation</span><b>{{ v.violation_type }}</b>
+        <span>Location</span><b>{{ v.location }}</b>
+        <span>Date</span><b>{{ v.date.strftime('%d %B %Y') }}</b>
+        <span>Fine</span><b class="due">Rs. {{ '{:,.2f}'.format(v.fine_amount) }}</b>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <form method="post" class="panel panel-pad h-100">
+      <h2 class="section-title">Payment method</h2>
+      <div class="methods mb-3">
+        <label class="method"><input type="radio" name="method" value="UPI" required> UPI</label>
+        <label class="method"><input type="radio" name="method" value="Card"> Debit / credit card</label>
+        <label class="method"><input type="radio" name="method" value="Net banking"> Net banking</label>
+      </div>
+      <p class="text-secondary small">This is a demonstration payment. No money is charged.</p>
+      <button class="btn btn-primary">Pay Rs. {{ '{:,.0f}'.format(v.fine_amount) }}</button>
+      <a class="btn ms-2" href="{{ url_for('my_challans') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

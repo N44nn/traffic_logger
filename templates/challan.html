@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Challan {{ '%04d'|format(v.id) }}{% endblock %}
+{% block content %}
+<div class="sheet-wrap">
+  <div class="sheet">
+    <div class="sheet-main">
+      <div class="sheet-head"><h1>Traffic Challan</h1><span>No. {{ '%04d'|format(v.id) }}</span></div>
+      <div class="sheet-body">
+        <div class="cell full"><div class="k">Vehicle number</div><span class="plate big">{{ v.vehicle_number }}</span></div>
+        <div class="cell"><div class="k">Violation</div><div class="v">{{ v.violation_type }}</div></div>
+        <div class="cell"><div class="k">Date</div><div class="v">{{ v.date.strftime('%d %B %Y') }}</div></div>
+        <div class="cell full"><div class="k">Location</div><div class="v">{{ v.location }}</div></div>
+        <div class="cell last"><div class="k">Fine amount</div><div class="amount">Rs. {{ '{:,.0f}'.format(v.fine_amount) if v.fine_amount == v.fine_amount|int else '{:,.2f}'.format(v.fine_amount) }}</div></div>
+        <div class="stamp {{ v.status|lower }}">{{ v.status }}</div>
+      </div>
+    </div>
+    <div class="sheet-stub">
+      <div class="qr-box"><img src="{{ url_for('qr', vid=v.id) }}" alt="QR code for the public status page of challan {{ v.id }}"></div>
+      <p>Scan to check payment status</p>
+      <small>{{ public_url }}</small>
+    </div>
+  </div>
+</div>
+<div class="sheet-actions d-print-none">
+  {% if v.status == 'Unpaid' %}
+  <form method="post" action="{{ url_for('mark_paid', vid=v.id) }}"><button class="btn btn-primary">Mark as paid</button></form>
+  {% endif %}
+  <button class="btn" onclick="window.print()">Print</button>
+  <a class="btn" href="{{ url_for('edit', vid=v.id) }}">Edit</a>
+  <a class="btn" href="{{ url_for('history') }}">Back to history</a>
+</div>
+{% endblock %}

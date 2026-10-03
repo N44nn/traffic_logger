@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}See Status{% endblock %}
+{% block hero %}
+<section class="hero"><div class="container wrap"><div>
+  <h1 class="page-title">See <em>status</em></h1>
+  <p class="page-sub">Enter the challan number and vehicle number printed on your challan. No login needed.</p>
+</div></div></section>
+{% endblock %}
+{% block content %}
+<div style="max-width:560px">
+  <form method="get" class="panel panel-pad">
+    <label class="form-label" for="challan">Challan number</label>
+    <input class="form-control mono mb-3" id="challan" name="challan" inputmode="numeric" placeholder="e.g. 0001" required>
+    <label class="form-label" for="vehicle">Vehicle number</label>
+    <input class="form-control plate-input mb-4" id="vehicle" name="vehicle" placeholder="e.g. TN09AB1234" required>
+    <button class="btn btn-primary">Check status</button>
+  </form>
+</div>
+{% endblock %}

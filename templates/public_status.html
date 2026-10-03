@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Challan Status{% endblock %}
+{% block content %}
+<div class="sheet-wrap single">
+  <div class="sheet single">
+    <div class="sheet-main">
+      <div class="sheet-head"><h1>Challan Status</h1><span>No. {{ '%04d'|format(v.id) }}</span></div>
+      <div class="sheet-body">
+        <div class="cell full"><div class="k">Vehicle number</div><span class="plate big">{{ v.vehicle_number }}</span></div>
+        <div class="cell"><div class="k">Violation</div><div class="v">{{ v.violation_type }}</div></div>
+        <div class="cell"><div class="k">Date</div><div class="v">{{ v.date.strftime('%d %B %Y') }}</div></div>
+        <div class="cell full"><div class="k">Location</div><div class="v">{{ v.location }}</div></div>
+        <div class="cell last"><div class="k">Fine amount</div><div class="amount">Rs. {{ '{:,.0f}'.format(v.fine_amount) if v.fine_amount == v.fine_amount|int else '{:,.2f}'.format(v.fine_amount) }}</div></div>
+        <div class="stamp {{ v.status|lower }}">{{ v.status }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

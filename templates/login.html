@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ role|title }} Login{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}{% endblock %}
+{% block hero %}
+<div class="login">
+  <section class="login-art">
+    <div>
+      <h1>Every fine,<br><em>on the record.</em></h1>
+      <p>Officers log violations and issue challans. Vehicle owners can see their challans and pay them online.</p>
+    </div>
+    <div class="login-plate"><span class="plate">TN 09 AB 1234</span></div>
+  </section>
+  <section class="login-form">
+    <form method="post" action="{{ url_for('login', role=role) }}">
+      <div class="role-tabs">
+        <a href="{{ url_for('login', role='officer') }}" class="{{ 'on' if role == 'officer' }}">Officer</a>
+        <a href="{{ url_for('login', role='citizen') }}" class="{{ 'on' if role == 'citizen' }}">Citizen</a>
+      </div>
+      <h2>{{ role|title }} login</h2>
+      <p class="text-secondary mb-4">{{ 'Only signed-in officers can add or change records.' if role == 'officer' else 'View and pay the challans issued to your vehicle.' }}</p>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="alert alert-{{ cat }}" role="alert">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      <input type="hidden" name="role" value="{{ role }}">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control mb-3" id="username" name="username" required autofocus>
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control mb-4" id="password" type="password" name="password" required>
+      <button class="btn btn-primary w-100">Log in</button>
+      {% if role == 'citizen' %}<p class="mt-3 mb-0 text-secondary">New here? <a href="{{ url_for('register') }}">Create a citizen account</a></p>{% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

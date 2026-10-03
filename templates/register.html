@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+{% block hero %}
+<section class="hero"><div class="container wrap"><div>
+  <h1 class="page-title">Create an <em>account</em></h1>
+  <p class="page-sub">Register with your vehicle number to view and pay your challans.</p>
+</div></div></section>
+{% endblock %}
+{% block content %}
+<div style="max-width:560px">
+  <form method="post" class="panel panel-pad">
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control mb-3" id="username" name="username" required>
+    <label class="form-label" for="password">Password (6+ characters)</label>
+    <input class="form-control mb-3" id="password" type="password" name="password" minlength="6" required>
+    <label class="form-label" for="vehicles">Vehicle number(s)</label>
+    <input class="form-control plate-input" id="vehicles" name="vehicles" placeholder="e.g. TN09AB1234, KA01MN4321" required>
+    <div class="form-text mb-4">Separate several vehicles with commas.</div>
+    <button class="btn btn-primary">Create account</button>
+    <a class="btn ms-2" href="{{ url_for('login', role='citizen') }}">I already have one</a>
+  </form>
+</div>
+{% endblock %}

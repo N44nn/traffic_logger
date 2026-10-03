@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Violation History{% endblock %}
+{% block hero %}
+<section class="hero"><div class="container wrap">
+  <div>
+    <h1 class="page-title">Violation <em>history</em></h1>
+    <p class="page-sub">Search by vehicle number, or filter by date, status and type.</p>
+  </div>
+  <a class="btn btn-amber" href="{{ url_for('add') }}">Add violation</a>
+</div></section>
+{% endblock %}
+{% block content %}
+<div class="stats">
+  <div><span class="n">{{ summary.count }}</span><span class="l">Record{{ '' if summary.count == 1 else 's' }} shown</span></div>
+  <div><span class="n red">{{ summary.unpaid }}</span><span class="l">Unpaid</span></div>
+  <div><span class="n gold">Rs. {{ '{:,.0f}'.format(summary.outstanding) }}</span><span class="l">Outstanding fines</span></div>
+</div>
+
+<form method="get" class="panel panel-pad mb-4"><div class="row g-3">
+  <div class="col-lg-3 col-md-6">
+    <label class="form-label" for="vehicle">Vehicle number</label>
+    <input class="form-control plate-input" id="vehicle" name="vehicle" placeholder="Search" value="{{ args.get('vehicle', '') }}">
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <label class="form-label" for="type">Violation type</label>
+    <select class="form-select" id="type" name="type">
+      <option value="">All types</option>
+      {% for t in types %}<option {{ 'selected' if args.get('type') == t }}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-lg-2 col-md-4">
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">Any</option>
+      {% for s in ('Unpaid', 'Paid') %}<option {{ 'selected' if args.get('status') == s }}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-lg-4 col-md-8">
+    <label class="form-label">Date range</label>
+    <div class="d-flex gap-2">
+      <input class="form-control" type="date" name="date_from" aria-label="From date" value="{{ args.get('date_from', '') }}">
+      <input class="form-control" type="date" name="date_to" aria-label="To date" value="{{ args.get('date_to', '') }}">
+    </div>
+  </div>
+  <div class="col-12 d-flex gap-3 align-items-center">
+    <button class="btn btn-primary">Apply filters</button>
+    {% if args %}<a href="{{ url_for('history') }}">Clear filters</a>{% endif %}
+  </div>
+</div>
+</form>
+
+<div class="panel">
+  <div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr><th>No.</th><th>Vehicle</th><th>Violation</th><th>Location</th><th>Date</th><th class="num">Fine (Rs.)</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for r in records %}
+      <tr>
+        <td class="mono text-secondary">{{ '%04d'|format(r.id) }}</td>
+        <td><a class="plate" href="{{ url_for('history', vehicle=r.vehicle_number) }}" title="Show all violations for this vehicle">{{ r.vehicle_number }}</a></td>
+        <td>{{ r.violation_type }}</td>
+        <td>{{ r.location }}</td>
+        <td class="text-nowrap">{{ r.date.strftime('%d %b %Y') }}</td>
+        <td class="num">{{ '{:,.2f}'.format(r.fine_amount) }}</td>
+        <td><span class="status {{ r.status|lower }}">{{ r.status }}</span></td>
+        <td>
+          <div class="actions">
+            <a href="{{ url_for('challan', vid=r.id) }}">Challan</a>
+            <a href="{{ url_for('edit', vid=r.id) }}">Edit</a>
+            {% if r.status == 'Unpaid' %}
+            <form method="post" action="{{ url_for('mark_paid', vid=r.id) }}"><button class="linkbtn">Mark paid</button></form>
+            {% endif %}
+            <form method="post" action="{{ url_for('delete', vid=r.id) }}" onsubmit="return confirm('Delete challan {{ r.id }}?')"><button class="linkbtn danger">Delete</button></form>
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-secondary py-4">{{ 'No records match these filters.' if args else 'No violations have been recorded.' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

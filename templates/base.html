@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Violation Register{% endblock %}</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<header class="navbar navbar-expand-md topbar d-print-none">
+  <div class="container wrap">
+    <a class="navbar-brand" href="{{ url_for('home') }}">Violation Register</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        {% if current_user.is_authenticated and current_user.role == 'officer' %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'add' }}" href="{{ url_for('add') }}">Add Violation</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ('history', 'challan', 'edit') }}" href="{{ url_for('history') }}">View / Search History</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ('status_lookup', 'public_status') }}" href="{{ url_for('status_lookup') }}">See Status</a></li>
+        {% elif current_user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ('my_challans', 'pay') }}" href="{{ url_for('my_challans') }}">My Challans</a></li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint in ('status_lookup', 'public_status') }}" href="{{ url_for('status_lookup') }}">See Status</a></li>
+        {% endif %}
+      </ul>
+      {% if current_user.is_authenticated %}
+        <span class="who me-3">{{ current_user.username }} <small>({{ current_user.role }})</small></span>
+        {% if current_user.role == 'officer' %}<a class="logout me-3" href="{{ url_for('account') }}">Account</a>{% endif %}
+        <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a class="logout me-3" href="{{ url_for('login', role='citizen') }}">Citizen Login</a>
+        <a class="btn btn-sm" href="{{ url_for('login', role='officer') }}">Officer Login</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% block hero %}{% endblock %}
+<main class="container wrap main pb-5">
+  {% block flashes %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="alert alert-{{ cat }} d-print-none" role="alert">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% endblock %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>
